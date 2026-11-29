@@ -43,7 +43,10 @@ const pages = [
     try {
       const response = await page.goto(
         `http://localhost:3100${path}`,
-        { waitUntil: "networkidle", timeout: 30000 },
+        // The looping background video keeps a range request open, so
+        // `networkidle` never settles. DOMContentLoaded is the reliable
+        // signal for these server-rendered pages.
+        { waitUntil: "domcontentloaded", timeout: 30000 },
       );
       const status = response.status();
       const title = await page.title();
