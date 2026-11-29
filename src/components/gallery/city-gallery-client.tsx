@@ -38,15 +38,16 @@ function PhotoFrame({
 
   if (failed) {
     return (
-      <div
-        className="pattern-khatim glass-panel flex aspect-[3/2] w-full flex-col items-center justify-center gap-2 rounded-2xl text-center"
+      <button
+        type="button"
+        onClick={onOpen}
+        className="pattern-khatim glass-panel flex aspect-[3/2] w-full flex-col items-center justify-center gap-2 rounded-2xl text-center transition-colors hover:border-terracotta/50"
         style={{ backgroundColor: `${color}22` }}
-        role="img"
         aria-label={photo.title}
       >
         <Star8 className="size-6 text-terracotta/80" />
         <p className="px-4 text-sm font-medium text-foreground">{photo.title}</p>
-      </div>
+      </button>
     );
   }
 

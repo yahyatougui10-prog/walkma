@@ -22,7 +22,7 @@ export default async function RouteDetailPage({
         </div>
       }
     >
-      <RouteDetailClient route={route} />
+      <RouteDetailClient key={route.id} route={route} />
     </Suspense>
   );
 }

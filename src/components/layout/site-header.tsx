@@ -78,6 +78,36 @@ export function SiteHeader() {
     };
   }, []);
 
+  React.useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      const menu = document.getElementById("walkma-mobile-menu");
+      const toggle = document.querySelector(
+        '[aria-controls="walkma-mobile-menu"]',
+      );
+      if (
+        menu?.contains(target) ||
+        (toggle instanceof Node && toggle.contains(target))
+      ) {
+        return;
+      }
+      setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [menuOpen]);
+
   const isActive = (href: string) =>
     href === "/"
       ? pathname === "/"

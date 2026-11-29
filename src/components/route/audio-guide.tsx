@@ -55,6 +55,7 @@ export function AudioGuide({
   const [voicesCount, setVoicesCount] = React.useState<number | null>(null);
 
   const utteranceRef = React.useRef<SpeechSynthesisUtterance | null>(null);
+  const speechTokenRef = React.useRef(0);
   const autoNextRef = React.useRef(autoNext);
   const rateRef = React.useRef(rate);
 
@@ -70,6 +71,7 @@ export function AudioGuide({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
     return () => {
+      speechTokenRef.current += 1;
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -93,6 +95,7 @@ export function AudioGuide({
   function speakIndex(index: number) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     if (index < 0 || index >= stops.length) return;
+    const token = ++speechTokenRef.current;
     window.speechSynthesis.cancel();
     const stop = stops[index];
     const text =
@@ -107,6 +110,7 @@ export function AudioGuide({
     const voice = pickVoice(language);
     if (voice) utterance.voice = voice;
     utterance.onend = () => {
+      if (token !== speechTokenRef.current) return;
       if (autoNextRef.current && index < stops.length - 1) {
         setCurrentIndex(index + 1);
         onSelectStop(index + 1);
@@ -117,6 +121,7 @@ export function AudioGuide({
       }
     };
     utterance.onerror = (event) => {
+      if (token !== speechTokenRef.current) return;
       setCurrentIndex(null);
       setIsPlaying(false);
       const noVoices =
@@ -157,6 +162,8 @@ export function AudioGuide({
 
   const stopAll = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    speechTokenRef.current += 1;
+    utteranceRef.current = null;
     window.speechSynthesis.cancel();
     setCurrentIndex(null);
     setIsPlaying(false);

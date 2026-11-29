@@ -97,6 +97,9 @@ const en: Dict = {
   "route.walkingRoute": "Walking route",
   "route.recalculating": "Calculating the walking route…",
   "route.routeError": "We couldn't find a walking route for these stops. Adjust the itinerary and try again.",
+  "route.mapLoading": "Loading map…",
+  "route.routingLoading": "Calculating route…",
+  "route.mapError": "The map could not load. Check your connection and try again.",
   "route.turnByTurn": "Turn-by-turn directions",
   "route.totalWalk": "Total walk",
   "route.walkTime": "Walking time",
@@ -127,6 +130,7 @@ const en: Dict = {
   "auth.mockNotice":
     "Demo mode: your account is stored locally on this device.",
   "auth.error": "Enter a valid email and a password of at least 6 characters.",
+  "auth.storageError": "We couldn't save your session in this browser. You can continue for now.",
   "profile.title": "Your profile",
   "profile.badges": "Badges",
   "profile.nextBadge": "Progress to next badge",
@@ -149,6 +153,8 @@ const en: Dict = {
   "common.km": "km",
   "common.m": "m",
   "common.loading": "Loading map…",
+  "common.close": "Close",
+  "common.city": "City",
   "nav.ask": "Ask WalkMa",
   "nav.search": "Search cities, routes…",
   "nav.searchTitle": "Search WalkMa",
@@ -290,6 +296,9 @@ const fr: Dict = {
   "route.walkingRoute": "Itinéraire piéton",
   "route.recalculating": "Calcul de l'itinéraire piéton…",
   "route.routeError": "Aucun itinéraire piéton n'a été trouvé entre ces étapes. Ajustez l'itinéraire et réessayez.",
+  "route.mapLoading": "Chargement de la carte…",
+  "route.routingLoading": "Calcul de l'itinéraire…",
+  "route.mapError": "La carte n'a pas pu se charger. Vérifiez votre connexion et réessayez.",
   "route.turnByTurn": "Instructions pas à pas",
   "route.totalWalk": "Marche totale",
   "route.walkTime": "Temps de marche",
@@ -320,6 +329,7 @@ const fr: Dict = {
   "auth.mockNotice":
     "Mode démo : votre compte est stocké localement sur cet appareil.",
   "auth.error": "Saisissez un e-mail valide et un mot de passe de 6 caractères minimum.",
+  "auth.storageError": "Impossible d'enregistrer votre session dans ce navigateur. Vous pouvez continuer pour l'instant.",
   "profile.title": "Votre profil",
   "profile.badges": "Badges",
   "profile.nextBadge": "Prochain badge",
@@ -342,6 +352,8 @@ const fr: Dict = {
   "common.km": "km",
   "common.m": "m",
   "common.loading": "Chargement de la carte…",
+  "common.close": "Fermer",
+  "common.city": "Ville",
   "nav.ask": "Demander à WalkMa",
   "nav.search": "Rechercher villes, circuits…",
   "nav.searchTitle": "Rechercher sur WalkMa",
@@ -483,6 +495,9 @@ const ar: Dict = {
   "route.prevStop": "المحطة السابقة",
   "route.stopOf": "من",
   "route.routeError": "لم نتمكن من إيجاد مسار مشي بين هذه المحطات. عدّل الجولة وحاول مجدداً.",
+  "route.mapLoading": "جارٍ تحميل الخريطة…",
+  "route.routingLoading": "جارٍ حساب المسار…",
+  "route.mapError": "تعذّر تحميل الخريطة. تحقق من اتصالك وحاول مجدداً.",
   "route.turnByTurn": "الاتجاهات خطوة بخطوة",
   "route.totalWalk": "إجمالي المسار",
   "route.walkTime": "وقت المشي",
@@ -511,6 +526,7 @@ const ar: Dict = {
   "auth.signInInstead": "لديك حساب بالفعل؟",
   "auth.mockNotice": "وضع تجريبي: حسابك محفوظ محلياً على هذا الجهاز.",
   "auth.error": "أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.",
+  "auth.storageError": "تعذّر حفظ جلستك في هذا المتصفح. يمكنك المتابعة الآن.",
   "profile.title": "ملفك الشخصي",
   "profile.badges": "الشارات",
   "profile.nextBadge": "الشارة التالية",
@@ -532,6 +548,8 @@ const ar: Dict = {
   "common.km": "كم",
   "common.m": "م",
   "common.loading": "جارٍ تحميل الخريطة…",
+  "common.close": "إغلاق",
+  "common.city": "المدينة",
   "nav.ask": "اسأل ووكما",
   "nav.search": "ابحث عن المدن والمسارات…",
   "nav.searchTitle": "البحث في ووكما",
@@ -610,10 +628,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = React.useState<Language>("en");
 
   React.useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "fr" || stored === "ar") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read the persisted language once on mount
-      setLanguageState(stored);
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored === "en" || stored === "fr" || stored === "ar") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- read the persisted language once on mount
+        setLanguageState(stored);
+      }
+    } catch {
+      // Storage may be unavailable; keep the default language.
     }
   }, []);
 
@@ -623,7 +645,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, [language]);
 
   const setLanguage = React.useCallback((lang: Language) => {
-    window.localStorage.setItem(STORAGE_KEY, lang);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // Language still changes for this session when storage is unavailable.
+    }
     setLanguageState(lang);
   }, []);
 

@@ -63,7 +63,7 @@ export function WalkPortrait({
               className="absolute end-3 top-3 z-10 rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground"
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("common.close")}</span>
             </Button>
           </DialogPrimitive.Close>
 

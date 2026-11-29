@@ -30,12 +30,19 @@ export function AuthClient() {
       setError(t("auth.error"));
       return;
     }
-    if (mode === "signin") {
-      await signIn(email, password);
-    } else {
-      await signUp(email, password);
+    try {
+      if (mode === "signin") {
+        await signIn(email, password);
+      } else {
+        await signUp(email, password);
+      }
+    } catch {
+      setError(t("auth.storageError"));
+      return;
     }
-    toast.success(`${t("nav.signIn")} ✔`);
+    toast.success(
+      `${mode === "signin" ? t("auth.signIn") : t("auth.signUp")} ✔`,
+    );
     router.push("/profile");
   };
 

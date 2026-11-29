@@ -75,6 +75,16 @@ export function ExploreClient() {
     loading: boolean;
   }>({ key: "", geometry: null, loading: false });
 
+  const lastCityParamRef = React.useRef(cityParam);
+  React.useEffect(() => {
+    if (cityParam === lastCityParamRef.current) return;
+    lastCityParamRef.current = cityParam;
+    const next = CITIES.some((c) => c.id === cityParam)
+      ? (cityParam as CityId)
+      : "marrakech";
+    setCityId(next);
+  }, [cityParam]);
+
   React.useEffect(() => {
     router.replace(`/explore?city=${cityId}`, { scroll: false });
   }, [cityId, router]);
@@ -209,7 +219,7 @@ export function ExploreClient() {
             >
               <SelectTrigger
                 className={TRIGGER_CLASS}
-                aria-label="City"
+                aria-label={t("common.city")}
               >
                 <SelectValue />
               </SelectTrigger>

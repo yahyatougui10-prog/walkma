@@ -68,8 +68,12 @@ export function RouteDetailClient({ route }: { route: WalkRoute }) {
   const initialStopIndex = React.useMemo(() => {
     const stopParam = searchParams.get("stop");
     const index = stopParam ? Number(stopParam) : NaN;
-    return Number.isNaN(index) ? 0 : Math.min(Math.max(index, 0), route.stops.length - 1);
+    if (Number.isNaN(index)) return 0;
+    return Math.max(0, Math.min(Math.floor(index), route.stops.length - 1));
   }, [searchParams, route.stops.length]);
+
+  const stopParam = searchParams.get("stop");
+  const lastStopParamRef = React.useRef(stopParam);
 
   const [itineraryIds, setItineraryIds] = React.useState<string[]>(() =>
     route.stops.map((stop) => stop.id),
@@ -77,6 +81,12 @@ export function RouteDetailClient({ route }: { route: WalkRoute }) {
   const [activeStopId, setActiveStopId] = React.useState<string | null>(
     () => route.stops[initialStopIndex]?.id ?? null,
   );
+
+  React.useEffect(() => {
+    if (stopParam === lastStopParamRef.current) return;
+    lastStopParamRef.current = stopParam;
+    setActiveStopId(route.stops[initialStopIndex]?.id ?? null);
+  }, [stopParam, initialStopIndex, route.stops]);
   const [portraitOpen, setPortraitOpen] = React.useState(false);
   const [addStopId, setAddStopId] = React.useState<string | null>(null);
 

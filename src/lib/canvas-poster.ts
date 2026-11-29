@@ -64,6 +64,7 @@ function project(
   w: number,
   h: number,
 ): [number, number][] {
+  if (coordinates.length === 0) return [];
   const lngs = coordinates.map((c) => c[0]);
   const lats = coordinates.map((c) => c[1]);
   const minLng = Math.min(...lngs);

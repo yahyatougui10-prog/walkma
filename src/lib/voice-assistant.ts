@@ -138,6 +138,7 @@ class VoiceAssistantController {
   private activeSession: symbol | null = null;
   private requestController: AbortController | null = null;
   private speechToken: symbol | null = null;
+  private micPermissionStatus: PermissionStatus | null = null;
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -170,24 +171,22 @@ class VoiceAssistantController {
       void navigator.permissions
         .query({ name: "microphone" as unknown as PermissionName })
         .then((permission) => {
-          this.patch({
-            micPermission:
-              permission.state === "granted" ||
-              permission.state === "denied" ||
-              permission.state === "prompt"
-                ? permission.state
-                : "unknown",
-          });
-          permission.addEventListener?.("change", () => {
+          const applyPermission = () => {
+            const state = permission.state;
             this.patch({
               micPermission:
-                permission.state === "granted" ||
-                permission.state === "denied" ||
-                permission.state === "prompt"
-                  ? permission.state
+                state === "granted" || state === "denied" || state === "prompt"
+                  ? state
                   : "unknown",
             });
-          });
+          };
+          // Replace the previous handler instead of stacking one per mount.
+          if (this.micPermissionStatus) {
+            this.micPermissionStatus.onchange = null;
+          }
+          this.micPermissionStatus = permission;
+          permission.onchange = applyPermission;
+          applyPermission();
         })
         .catch(() => {
           // Permission API is optional; getUserMedia will ask instead.
@@ -285,7 +284,10 @@ class VoiceAssistantController {
     this.cancelSpeech();
     this.patch({
       language,
-      status: this.state.status === "speaking" ? "idle" : this.state.status,
+      status:
+        this.state.status === "speaking" || this.state.status === "paused"
+          ? "idle"
+          : this.state.status,
       errorKey: null,
       errorDetail: null,
     });
@@ -318,6 +320,7 @@ class VoiceAssistantController {
 
   clearConversation = () => {
     this.abortRequest();
+    this.activeSession = null;
     this.cancelSpeech();
     this.cleanupMic();
     this.patch({
@@ -607,6 +610,8 @@ class VoiceAssistantController {
     const text = question.trim();
     if (!text) return;
     const token = existingToken ?? Symbol("question");
+    // A typed question supersedes any live microphone session.
+    if (this.state.status === "listening") this.cleanupMic();
     this.activeSession = token;
     this.cancelSpeech();
     this.abortRequest();

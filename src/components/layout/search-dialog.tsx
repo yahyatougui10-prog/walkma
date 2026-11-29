@@ -100,9 +100,14 @@ export function SearchDialog({ enableHotkey = true }: { enableHotkey?: boolean }
     const routes: SearchResult[] = ROUTES.filter((route) => {
       const city = getCity(route.cityId);
       return matches(
-        [route.title, route.description, route.category, city?.name ?? ""].join(
-          " ",
-        ),
+        [
+          route.title,
+          route.description,
+          route.category,
+          city?.name ?? "",
+          city?.nameFr ?? "",
+          city?.nameAr ?? "",
+        ].join(" "),
       );
     })
       .slice(0, term ? 5 : 2)
@@ -187,7 +192,7 @@ export function SearchDialog({ enableHotkey = true }: { enableHotkey?: boolean }
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Close"
+              aria-label={t("common.close")}
               className="absolute end-3 top-3 z-10 rounded-full text-muted-foreground hover:bg-white/10 hover:text-foreground"
             >
               <span aria-hidden className="text-lg leading-none">

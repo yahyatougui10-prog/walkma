@@ -50,6 +50,23 @@ function readWalks(): CompletedWalk[] {
   }
 }
 
+function writeUser(user: User | null) {
+  try {
+    if (user) window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    else window.localStorage.removeItem(USER_KEY);
+  } catch {
+    // Storage can be unavailable in private browsing or sandboxed contexts.
+  }
+}
+
+function writeWalks(walks: CompletedWalk[]) {
+  try {
+    window.localStorage.setItem(WALKS_KEY, JSON.stringify(walks));
+  } catch {
+    // Keep in-memory state usable even when persistence fails.
+  }
+}
+
 function nameFromEmail(email: string): string {
   const local = email.split("@")[0] ?? "wanderer";
   return local
@@ -76,18 +93,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const persistWalks = React.useCallback((walks: CompletedWalk[]) => {
-    window.localStorage.setItem(WALKS_KEY, JSON.stringify(walks));
+    writeWalks(walks);
     setCompletedWalks(walks);
   }, []);
 
   const signIn = React.useCallback(async (email: string, password: string) => {
     void password;
+    const existing = readUser();
     const nextUser: User = {
       email,
       name: nameFromEmail(email),
-      createdAt: new Date().toISOString(),
+      createdAt:
+        existing?.email === email
+          ? existing.createdAt
+          : new Date().toISOString(),
     };
-    window.localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    writeUser(nextUser);
     setUser(nextUser);
     return nextUser;
   }, []);
@@ -100,13 +121,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       name: nameFromEmail(email),
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
-    window.localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    writeUser(nextUser);
     setUser(nextUser);
     return nextUser;
   }, []);
 
   const signOut = React.useCallback(() => {
-    window.localStorage.removeItem(USER_KEY);
+    writeUser(null);
     setUser(null);
   }, []);
 

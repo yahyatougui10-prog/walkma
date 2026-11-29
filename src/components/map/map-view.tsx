@@ -214,6 +214,7 @@ export function MapView({
   const fitKeyRef = React.useRef<string | null>(null);
   const onMarkerClickRef = React.useRef(onMarkerClick);
   const [loaded, setLoaded] = React.useState(false);
+  const [mapError, setMapError] = React.useState(false);
 
   React.useEffect(() => {
     onMarkerClickRef.current = onMarkerClick;
@@ -233,6 +234,9 @@ export function MapView({
     });
     mapRef.current = map;
     map.on("load", () => setLoaded(true));
+    map.on("error", () => {
+      if (!map.isStyleLoaded()) setMapError(true);
+    });
 
     return () => {
       markersRef.current.forEach((marker) => marker.remove());
@@ -241,7 +245,19 @@ export function MapView({
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [interactive]);
+
+  const centerKey = `${center[0]},${center[1]}`;
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const [lng, lat] = centerKey.split(",").map(Number);
+    map.setCenter([lng, lat]);
+  }, [centerKey]);
+
+  React.useEffect(() => {
+    mapRef.current?.setZoom(zoom);
+  }, [zoom]);
 
   React.useEffect(() => {
     const map = mapRef.current;
@@ -379,8 +395,16 @@ export function MapView({
           <div className="glass-strong relative flex items-center gap-3 rounded-full px-5 py-3 shadow-[0_0_36px_-12px_rgba(56,189,248,0.6)]">
             <span className="size-4 animate-spin rounded-full border-2 border-cyan/20 border-t-cyan" />
             <span className="text-sm font-medium tracking-wide text-foreground">
-              {routeLoading ? "Routing…" : "Map…"}
+              {routeLoading ? t("route.routingLoading") : t("route.mapLoading")}
             </span>
+          </div>
+        </div>
+      )}
+
+      {mapError && (
+        <div className="glass-scrim pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <div className="glass-strong max-w-[calc(100%-2rem)] rounded-2xl px-5 py-3 text-center text-sm font-medium text-terracotta shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)]">
+            {t("route.mapError")}
           </div>
         </div>
       )}

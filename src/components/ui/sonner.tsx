@@ -8,7 +8,7 @@ export function Toaster() {
       position="bottom-center"
       offset={96}
       mobileOffset={96}
-      style={{ zIndex: 40 }}
+      style={{ zIndex: 60 }}
       toastOptions={{
         style: {
           background: "rgba(5, 14, 28, 0.86)",

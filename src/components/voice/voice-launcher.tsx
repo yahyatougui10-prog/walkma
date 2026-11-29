@@ -50,7 +50,7 @@ export function VoiceLauncher() {
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Close"
+              aria-label={t("common.close")}
               className="absolute end-3 top-3 z-10 rounded-full text-muted-foreground hover:bg-white/10 hover:text-white"
             >
               <XIcon className="size-4" />
